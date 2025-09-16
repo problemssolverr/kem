@@ -36,10 +36,10 @@ export default function Dashboard() {
             <FaTachometerAlt /> Overview
           </button>
           <button
-            onClick={() => navigate("/dashboard/sermons")}
+            onClick={() => navigate("/dashboard/resources")}
             className="flex items-center gap-3 px-4 py-2 rounded-lg w-full text-left hover:bg-white/20"
           >
-            <FaMicrophone /> Sermons
+            <FaMicrophone /> Resources
           </button>
           <button
             onClick={() => navigate("/dashboard/verses")}

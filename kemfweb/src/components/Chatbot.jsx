@@ -40,47 +40,111 @@ const Chatbot = () => {
   };
 
   // ✅ Send user message
-  const handleSend = async () => {
-    if (!input.trim()) return;
-    const userMessage = { sender: "user", text: input };
-    setMessages((prev) => [...prev, userMessage]);
-    setInput("");
-    setIsLoading(true);
+  // const handleSend = async () => {
+  //   if (!input.trim()) return;
+  //   const userMessage = { sender: "user", text: input };
+  //   setMessages((prev) => [...prev, userMessage]);
+  //   setInput("");
+  //   setIsLoading(true);
 
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: input }),
-      });
+  //   try {
+  //     const res = await fetch("https://chat-g6tnpcdwbq-uc.a.run.app", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ message: input }),
+  //     });
 
-      const data = await res.json();
-      const botMessage = {
-        sender: "bot",
-        text: data.answer || "⚠️ No response from server.",
-      };
-      setMessages((prev) => [...prev, botMessage]);
+  //     const data = await res.json();
+  //     const botMessage = {
+  //       sender: "bot",
+  //       text: data.answer || "⚠️ No response from server.",
+  //     };
+  //     setMessages((prev) => [...prev, botMessage]);
 
-      // ✅ Escalation
-      if (data.escalate) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: "system",
-            text: "🙏 Would you like to connect with a minister now?",
-            action: "connectMinister",
-          },
-        ]);
+  //     // ✅ Escalation
+  //     if (data.escalate) {
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         {
+  //           sender: "system",
+  //           text: "🙏 Would you like to connect with a minister now?",
+  //           action: "connectMinister",
+  //         },
+  //       ]);
+  //     }
+  //   } catch (err) {
+  //     setMessages((prev) => [
+  //       ...prev,
+  //       { sender: "bot", text: "⚠️ Error connecting to server." },
+  //     ]);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+  // ✅ Send user message
+const handleSend = async () => {
+  if (!input.trim()) return;
+  const userMessage = { sender: "user", text: input };
+  setMessages((prev) => [...prev, userMessage]);
+  setInput("");
+  setIsLoading(true);
+
+  const API_URL = "https://chat-g6tnpcdwbq-uc.a.run.app";
+
+  try {
+    // ✅ Retry wrapper
+    const fetchWithRetry = async (url, options, retries = 2) => {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        if (retries > 0) {
+          console.warn(`⚠️ Retry due to error: ${err.message}`);
+          return fetchWithRetry(url, options, retries - 1);
+        }
+        throw err;
       }
-    } catch (err) {
+    };
+
+    const data = await fetchWithRetry(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: input }),
+    });
+
+    const botMessage = {
+      sender: "bot",
+      text: data.answer || "⚠️ No response from server.",
+    };
+    setMessages((prev) => [...prev, botMessage]);
+
+    // ✅ Escalation
+    if (data.escalate) {
       setMessages((prev) => [
         ...prev,
-        { sender: "bot", text: "⚠️ Error connecting to server." },
+        {
+          sender: "system",
+          text: "🙏 Would you like to connect with a minister now?",
+          action: "connectMinister",
+        },
       ]);
-    } finally {
-      setIsLoading(false);
     }
-  };
+  } catch (err) {
+    console.error("❌ Chat error:", err);
+    setMessages((prev) => [
+      ...prev,
+      {
+        sender: "bot",
+        text: "⚠️ Unable to reach the server right now. Please try again later 🙏",
+      },
+    ]);
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   // ✅ Voice recording
   const handleMic = () => {

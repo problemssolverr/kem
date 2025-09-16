@@ -3,7 +3,7 @@ import Dashboard from "./component/Dashboard";
 // import Signup from "./auth/Signup";
 // import Signin from "./auth/Signin";
 // import BookForm from "./pages/BookForm";
-import SermonForm from "./component/SermonForm";
+// import SermonForm from "./component/SermonForm";
 import VerseDashboard from "./component/VerseDashboard";
 // import MissionReportForm from "./pages/MissionReportForm";
 import NewsletterDashboard from "./component/NewsletterDashboard";
@@ -12,6 +12,7 @@ import Login from "./component/Login";
 import PrayerRequestsDashboard from "./component/PrayerRequestsDashboard";
 import EventForm from "./component/EventForm";
 import TestimoniesForm from "./component/TestimoniesForm";
+import ResourceForm from "./component/ResourceForm";
 
 function App() {
   return (
@@ -38,7 +39,7 @@ function App() {
           }
         />
         {/* <Route path="books" element={<BookForm />} /> */}
-        <Route path="sermons" element={<SermonForm />} />
+        <Route path="resources" element={<ResourceForm />} />
         <Route path="verses" element={<VerseDashboard />} />
         <Route path="events" element={<EventForm />} />
         <Route path="newsletter" element={<NewsletterDashboard />} />

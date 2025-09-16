@@ -1,14 +1,139 @@
-const functions = require("firebase-functions");
-const fetch = require("node-fetch");
+// const { onRequest } = require("firebase-functions/v2/https");
+// const { defineSecret } = require("firebase-functions/params");
+// const fetch = require("node-fetch");
+// const cors = require("cors");
+
+// // ✅ Use Firebase Secret (must be set with `firebase functions:secrets:set OPENAI_API_KEY`)
+// const OPENAI_API_KEY = defineSecret("OPENAI_API_KEY");
+
+// // ✅ Configure CORS (no trailing slashes)
+// const corsHandler = cors({
+//   origin: [
+//     "https://kingdomexpansionmovement.com",
+//     "https://www.kingdomexpansionmovement.com",
+//     "http://localhost:3000",
+//   ],
+//   methods: ["POST", "OPTIONS"], // allow preflight
+//   allowedHeaders: ["Content-Type"], // allow headers used by fetch
+// });
+
+// // ✅ Chat completion helper
+// async function getChatCompletion(message, model, apiKey) {
+//   const response = await fetch("https://api.openai.com/v1/chat/completions", {
+//     method: "POST",
+//     headers: {
+//       "Content-Type": "application/json",
+//       Authorization: `Bearer ${apiKey}`,
+//     },
+//     body: JSON.stringify({
+//       model,
+//       messages: [
+//         {
+//           role: "system",
+//           content: `
+// You are Apostle Stephen, an AI missionary for the Church of Christ.
+// You must ONLY answer according to the teachings of the Church of Christ and the New Testament scriptures.
+// ...
+// `,
+//         },
+//         { role: "user", content: message },
+//       ],
+//     }),
+//   });
+
+//   const data = await response.json();
+
+//   if (!response.ok) {
+//     console.error(`❌ OpenAI error [${model}]:`, data);
+//   }
+
+//   return { ok: response.ok, data };
+// }
+
+// // ✅ HTTPS Function with CORS + Secret
+// exports.chat = onRequest({ secrets: [OPENAI_API_KEY] }, (req, res) => {
+//   corsHandler(req, res, async () => {
+//     // ✅ Handle OPTIONS preflight
+//     if (req.method === "OPTIONS") {
+//       return res.status(204).send(""); // No content, but with CORS headers
+//     }
+
+//     if (req.method !== "POST") {
+//       return res.status(405).send("Method Not Allowed");
+//     }
+
+//     const { message } = req.body;
+//     const apiKey = OPENAI_API_KEY.value();
+
+//     try {
+//       // Try GPT-4o-mini
+//       let { ok, data } = await getChatCompletion(
+//         message,
+//         "gpt-4o-mini-2024-07-18",
+//         apiKey
+//       );
+
+//       // Fallback to gpt-3.5-turbo
+//       if (!ok || !data?.choices) {
+//         console.warn("⚠️ gpt-4o-mini failed. Falling back to gpt-3.5-turbo...");
+//         ({ ok, data } = await getChatCompletion(
+//           message,
+//           "gpt-3.5-turbo",
+//           apiKey
+//         ));
+//       }
+
+//       if (!ok || !data?.choices) {
+//         return res
+//           .status(500)
+//           .json({ answer: "⚠️ No valid response from OpenAI." });
+//       }
+
+//       const botAnswer = data.choices[0].message.content;
+
+//       // ✅ Escalation trigger
+//       if (botAnswer.includes("outside the teaching of the Church of Christ")) {
+//         return res.json({
+//           answer: botAnswer,
+//           escalate: true,
+//         });
+//       }
+
+//       // Normal response
+//       res.json({ answer: botAnswer, escalate: false });
+//     } catch (err) {
+//       console.error("❌ Server error:", err);
+//       res.status(500).json({ answer: "⚠️ Error connecting to OpenAI." });
+//     }
+//   });
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const functions = require("firebase-functions/v2/https");
+const { onRequest } = require("firebase-functions/v2/https");
 const cors = require("cors");
 
-// ✅ Configure CORS
+// ✅ Use built-in fetch in Node.js 18+/22 (no node-fetch required)
 const corsHandler = cors({
   origin: [
-    "https://kingdomexpansionmovement.com/",       // replace with your actual domain
-    "https://www.kingdomexpansionmovement.com/"
+    "https://kingdomexpansionmovement.com",
+    "https://www.kingdomexpansionmovement.com",
+    "http://localhost:3000",
   ],
-  methods: ["POST"]
+  methods: ["POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type"],
 });
 
 // ✅ Chat completion helper
@@ -27,18 +152,11 @@ async function getChatCompletion(message, model, apiKey) {
           content: `
 You are Apostle Stephen, an AI missionary for the Church of Christ.
 You must ONLY answer according to the teachings of the Church of Christ and the New Testament scriptures.
-
-Rules:
-- Always give Bible references (book, chapter, verse).
-- Emphasize essential Church of Christ doctrines:
-  • Baptism by immersion is necessary for salvation (Acts 2:38, Mark 16:16).
-  • The Lord’s Supper is observed weekly (Acts 20:7).
-  • There is only one true church (Ephesians 4:4-6).
-  • Salvation requires obedience to the gospel, not faith alone (James 2:24).
-- Reject denominational doctrines and opinions not found in the Bible.
-- If a question cannot be answered by Church of Christ teaching, respond:
-  "This is outside the teaching of the Church of Christ."
-`,
+- Always give Bible references.
+- Emphasize baptism, Lord’s Supper, one true church, obedience (not faith alone).
+- Reject denominational doctrines.
+- If outside Church of Christ teaching: reply "This is outside the teaching of the Church of Christ."
+          `,
         },
         { role: "user", content: message },
       ],
@@ -49,40 +167,37 @@ Rules:
 
   if (!response.ok) {
     console.error(`❌ OpenAI error [${model}]:`, data);
+    throw new Error(data.error?.message || "Unknown OpenAI error");
   }
 
-  return { ok: response.ok, data };
+  return data;
 }
 
-// ✅ Firebase HTTPS Function with CORS
-exports.chat = functions.https.onRequest((req, res) => {
+// ✅ Firebase HTTPS Function
+exports.chat = onRequest((req, res) => {
   corsHandler(req, res, async () => {
+    if (req.method === "OPTIONS") {
+      return res.status(204).send("");
+    }
+
     if (req.method !== "POST") {
       return res.status(405).send("Method Not Allowed");
     }
 
     const { message } = req.body;
-    const apiKey = functions.config().openai.key;
+    const apiKey = process.env.OPENAI_API_KEY; // ✅ Use secret env
 
     try {
-      // Try GPT-4o-mini
-      let { ok, data } = await getChatCompletion(
-        message,
-        "gpt-4o-mini-2024-07-18",
-        apiKey
-      );
+      // First try GPT-4o-mini
+      let data = await getChatCompletion(message, "gpt-4o-mini", apiKey);
 
       // Fallback to gpt-3.5-turbo
-      if (!ok || !data?.choices) {
+      if (!data?.choices) {
         console.warn("⚠️ gpt-4o-mini failed. Falling back to gpt-3.5-turbo...");
-        ({ ok, data } = await getChatCompletion(
-          message,
-          "gpt-3.5-turbo",
-          apiKey
-        ));
+        data = await getChatCompletion(message, "gpt-3.5-turbo", apiKey);
       }
 
-      if (!ok || !data?.choices) {
+      if (!data?.choices) {
         return res
           .status(500)
           .json({ answer: "⚠️ No valid response from OpenAI." });
@@ -90,17 +205,11 @@ exports.chat = functions.https.onRequest((req, res) => {
 
       const botAnswer = data.choices[0].message.content;
 
-      // ✅ Escalation trigger
-      if (
-        botAnswer.includes("outside the teaching of the Church of Christ")
-      ) {
-        return res.json({
-          answer: botAnswer,
-          escalate: true,
-        });
+      // Escalation
+      if (botAnswer.includes("outside the teaching of the Church of Christ")) {
+        return res.json({ answer: botAnswer, escalate: true });
       }
 
-      // Normal response
       res.json({ answer: botAnswer, escalate: false });
     } catch (err) {
       console.error("❌ Server error:", err);

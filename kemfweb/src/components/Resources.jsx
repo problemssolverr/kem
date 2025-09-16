@@ -109,29 +109,142 @@
 
 
 
+// import { useEffect, useState } from "react";
+// import { Link } from "react-router-dom";
+// import { collection, getDocs } from "firebase/firestore";
+// import { db } from "../firebase/firebase"; // ✅ adjust path if needed
+
+// export default function Resources() {
+//   const [sermons, setSermons] = useState([]);
+
+//   useEffect(() => {
+//     const fetchSermons = async () => {
+//       try {
+//         const querySnapshot = await getDocs(collection(db, "sermons"));
+//         const data = querySnapshot.docs.map((doc) => ({
+//           id: doc.id,
+//           ...doc.data(),
+//         }));
+//         setSermons(data);
+//       } catch (err) {
+//         console.error("Error fetching sermons:", err);
+//       }
+//     };
+
+//     fetchSermons();
+//   }, []);
+
+//   return (
+//     <div className="w-full">
+//       {/* ✅ Hero Section */}
+//       <div
+//         className="relative h-64 md:h-80 bg-cover bg-center flex items-center justify-center text-white"
+//         style={{ backgroundImage: "url('res.png')" }} // replace with your hero image
+//       >
+//         <div className="absolute inset-0 bg-black/50" />
+//         <div className="relative text-center px-4">
+//           <h1 className="text-3xl md:text-5xl font-bold">Sermon Resources</h1>
+//           <p className="mt-2 text-lg">
+//             Dive into our collection of sermons, reflections, and teachings.
+//           </p>
+//         </div>
+//       </div>
+
+//       {/* ✅ Sermons List */}
+//       <div className="max-w-6xl mx-auto p-6">
+//         {sermons.length === 0 ? (
+//           <p className="text-gray-600">No sermons available yet.</p>
+//         ) : (
+//           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+//             {sermons.map((sermon) => (
+//               <div
+//                 key={sermon.id}
+//                 className="bg-white shadow-md rounded-lg overflow-hidden hover:shadow-lg transition"
+//               >
+//                 {/* Thumbnail */}
+//                 {sermon.image && (
+//                   <img
+//                     src={sermon.image}
+//                     alt={sermon.title}
+//                     className="w-full h-40 object-cover"
+//                   />
+//                 )}
+
+//                 {/* Content */}
+//                 <div className="p-4">
+//                   <h2 className="text-xl font-semibold text-[#166534]">
+//                     {sermon.title}
+//                   </h2>
+
+//                   {/* Date */}
+//                   <p className="text-sm text-gray-500 mt-1">
+//                     {sermon.createdAt?.seconds
+//                       ? new Date(
+//                           sermon.createdAt.seconds * 1000
+//                         ).toLocaleDateString()
+//                       : ""}
+//                   </p>
+
+//                   {/* Description */}
+//                   <p className="text-gray-600 text-sm mt-2 line-clamp-3">
+//                     {sermon.description}
+//                   </p>
+
+//                   {/* Read More */}
+//                   <Link
+//                     to={`/resources/${sermon.id}`} // ✅ fixed route
+//                     className="inline-block mt-3 text-green-700 font-medium hover:underline"
+//                   >
+//                     Read More →
+//                   </Link>
+//                 </div>
+//               </div>
+//             ))}
+//           </div>
+//         )}
+//       </div>
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/firebase"; // ✅ adjust path if needed
 
 export default function Resources() {
-  const [sermons, setSermons] = useState([]);
+  const [resources, setResources] = useState([]);
 
   useEffect(() => {
-    const fetchSermons = async () => {
+    const fetchResources = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "sermons"));
+        const querySnapshot = await getDocs(collection(db, "resources")); // ✅ consistent
         const data = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }));
-        setSermons(data);
+        setResources(data);
       } catch (err) {
-        console.error("Error fetching sermons:", err);
+        console.error("Error fetching resources:", err);
       }
     };
 
-    fetchSermons();
+    fetchResources();
   }, []);
 
   return (
@@ -139,33 +252,33 @@ export default function Resources() {
       {/* ✅ Hero Section */}
       <div
         className="relative h-64 md:h-80 bg-cover bg-center flex items-center justify-center text-white"
-        style={{ backgroundImage: "url('res.png')" }} // replace with your hero image
+        style={{ backgroundImage: "url('res.png')" }}
       >
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative text-center px-4">
-          <h1 className="text-3xl md:text-5xl font-bold">Sermon Resources</h1>
+          <h1 className="text-3xl md:text-5xl font-bold">Resources</h1>
           <p className="mt-2 text-lg">
             Dive into our collection of sermons, reflections, and teachings.
           </p>
         </div>
       </div>
 
-      {/* ✅ Sermons List */}
+      {/* ✅ Resources List */}
       <div className="max-w-6xl mx-auto p-6">
-        {sermons.length === 0 ? (
-          <p className="text-gray-600">No sermons available yet.</p>
+        {resources.length === 0 ? (
+          <p className="text-gray-600">No resources available yet.</p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {sermons.map((sermon) => (
+            {resources.map((resource) => (
               <div
-                key={sermon.id}
+                key={resource.id}
                 className="bg-white shadow-md rounded-lg overflow-hidden hover:shadow-lg transition"
               >
                 {/* Thumbnail */}
-                {sermon.image && (
+                {resource.image && (
                   <img
-                    src={sermon.image}
-                    alt={sermon.title}
+                    src={resource.image}
+                    alt={resource.title}
                     className="w-full h-40 object-cover"
                   />
                 )}
@@ -173,26 +286,26 @@ export default function Resources() {
                 {/* Content */}
                 <div className="p-4">
                   <h2 className="text-xl font-semibold text-[#166534]">
-                    {sermon.title}
+                    {resource.title}
                   </h2>
 
                   {/* Date */}
                   <p className="text-sm text-gray-500 mt-1">
-                    {sermon.createdAt?.seconds
+                    {resource.createdAt?.seconds
                       ? new Date(
-                          sermon.createdAt.seconds * 1000
+                          resource.createdAt.seconds * 1000
                         ).toLocaleDateString()
                       : ""}
                   </p>
 
                   {/* Description */}
                   <p className="text-gray-600 text-sm mt-2 line-clamp-3">
-                    {sermon.description}
+                    {resource.description}
                   </p>
 
                   {/* Read More */}
                   <Link
-                    to={`/resources/${sermon.id}`} // ✅ fixed route
+                    to={`/resources/${resource.id}`} // ✅ consistent
                     className="inline-block mt-3 text-green-700 font-medium hover:underline"
                   >
                     Read More →
@@ -206,5 +319,3 @@ export default function Resources() {
     </div>
   );
 }
-
-
